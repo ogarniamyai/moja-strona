@@ -3,18 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PALARNIA·9 — kawa, która wygląda jak ze zdjęcia</title>
+<title>PALARNIA·9 — świeżo palona kawa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Space+Grotesk:wght@400;500&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Space+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--cream:#F3E7D6;--copper:#C97B3D}
+:root{--cream:#F3E7D6;--copper:#C97B3D;--bg:#140C06;--bg2:#1B1009;--line:rgba(243,231,214,.14)}
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#140C06;color:var(--cream);font-family:'Space Grotesk',sans-serif;overflow-x:hidden}
-#spacer{height:1200vh}
+html{scroll-behavior:auto}
+body{background:var(--bg);color:var(--cream);font-family:'Space Grotesk',sans-serif;overflow-x:hidden;cursor:none}
+@media(pointer:coarse){body{cursor:auto}}
+a,b,button{cursor:none}@media(pointer:coarse){a,b,button{cursor:pointer}}
+
+/* ====== FILM ====== */
+#filmZone{height:850vh;position:relative}
 #film{position:fixed;inset:0;z-index:0;width:100%;height:100%}
-#vignette{position:fixed;inset:0;z-index:3;pointer-events:none;
+#vignette{position:fixed;inset:0;z-index:3;pointer-events:none;transition:opacity .5s;
   background:radial-gradient(ellipse at center,transparent 50%,rgba(8,3,0,.62) 100%)}
-#loader{position:fixed;inset:0;z-index:50;background:#140C06;display:flex;flex-direction:column;
+body.past #vignette{opacity:0}
+
+#loader{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:22px;transition:opacity .6s}
 #loader.done{opacity:0;pointer-events:none}
 #loader .l{font-family:'Fraunces',serif;font-weight:900;font-size:30px}
@@ -22,39 +29,147 @@ body{background:#140C06;color:var(--cream);font-family:'Space Grotesk',sans-seri
 #bar{width:min(320px,70vw);height:2px;background:rgba(243,231,214,.15)}
 #bar i{display:block;height:100%;width:0;background:var(--copper);transition:width .2s}
 #loader .p{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.3em;color:rgba(243,231,214,.6)}
-nav{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;
-  justify-content:space-between;padding:20px 5vw}
+
+#progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--copper);z-index:40}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;
+  justify-content:space-between;padding:20px 5vw;transition:background .4s}
+body.past nav{background:linear-gradient(rgba(20,12,6,.85),transparent)}
 .logo{font-family:'Fraunces',serif;font-weight:900;font-size:20px;letter-spacing:.04em;text-shadow:0 2px 18px rgba(0,0,0,.7)}
 .logo span{color:var(--copper)}
 .menu{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;opacity:.85;text-shadow:0 1px 12px rgba(0,0,0,.8)}
-.menu b{margin-left:22px;font-weight:400;cursor:pointer}
+.menu b{margin-left:22px;font-weight:400}
+
 .hud{position:fixed;bottom:24px;right:24px;z-index:10;font-family:'IBM Plex Mono',monospace;
-  text-align:right;font-size:11px;line-height:1.8;color:var(--copper);text-shadow:0 1px 10px rgba(0,0,0,.8)}
+  text-align:right;font-size:11px;line-height:1.8;color:var(--copper);text-shadow:0 1px 10px rgba(0,0,0,.8);transition:opacity .4s}
 .hud .big{font-size:24px;font-weight:600;color:var(--cream)}
+body.past .hud{opacity:0}
 .cap{position:fixed;z-index:8;left:7vw;top:50%;transform:translateY(-42%);
   max-width:520px;opacity:0;pointer-events:none;will-change:opacity,transform}
 .cap.right{left:auto;right:7vw;text-align:right}
 .cap.center{left:50%;text-align:center;transform:translate(-50%,-42%)}
 .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.28em;color:var(--copper);margin-bottom:14px;text-shadow:0 1px 10px rgba(0,0,0,.9)}
-h1,h2{font-family:'Fraunces',serif;font-weight:900;line-height:1.02;text-shadow:0 3px 30px rgba(0,0,0,.75)}
+h1,h2,h3{font-family:'Fraunces',serif;font-weight:900;line-height:1.04;text-shadow:0 3px 30px rgba(0,0,0,.5)}
 h1{font-size:clamp(50px,9vw,116px);letter-spacing:-.01em}
 h2{font-size:clamp(30px,5.2vw,58px);margin-bottom:14px}
-p{font-size:16px;line-height:1.7;color:rgba(243,231,214,.92);max-width:40ch;text-shadow:0 2px 16px rgba(0,0,0,.85)}
+h3{font-size:clamp(22px,3vw,32px)}
+p{font-size:16px;line-height:1.75;color:rgba(243,231,214,.9);max-width:44ch;text-shadow:0 2px 16px rgba(0,0,0,.5)}
 .cap.right p{margin-left:auto}.cap.center p{margin:0 auto}
-.cta{display:inline-block;margin-top:22px;padding:14px 34px;border:1px solid var(--copper);
-  color:var(--cream);font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.25em;
-  text-decoration:none;background:rgba(20,12,6,.45);backdrop-filter:blur(3px)}
 .scrollhint{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:10;
   font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.3em;color:rgba(243,231,214,.7);
   transition:opacity .4s;text-shadow:0 1px 10px rgba(0,0,0,.8)}
 .credit{position:fixed;bottom:24px;left:24px;z-index:10;font-family:'IBM Plex Mono',monospace;
-  font-size:10px;letter-spacing:.14em;color:rgba(243,231,214,.5);text-shadow:0 1px 8px rgba(0,0,0,.8)}
+  font-size:10px;letter-spacing:.14em;color:rgba(243,231,214,.5);text-shadow:0 1px 8px rgba(0,0,0,.8);transition:opacity .4s}
 .credit a{color:var(--copper);text-decoration:none}
-@media(max-width:640px){.menu{display:none}.cap{left:7vw;max-width:86vw}p{font-size:14.5px}.cap.right{right:7vw}}
+body.past .credit{opacity:0}
+
+/* ====== CONTENT ====== */
+main{position:relative;z-index:5;background:linear-gradient(var(--bg) 0%,var(--bg2) 30%,var(--bg) 100%)}
+main::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--copper),transparent)}
+section{position:relative;padding:16vh 7vw;overflow:hidden}
+.center-s{text-align:center}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(46px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.12s}.rv.d2{transition-delay:.24s}.rv.d3{transition-delay:.36s}
+
+/* split headline */
+.split .w{display:inline-block;overflow:hidden;vertical-align:bottom}
+.split .w i{display:inline-block;font-style:normal;transform:translateY(110%);transition:transform .8s cubic-bezier(.2,.7,.1,1)}
+.split.in .w i{transform:none}
+
+/* beans parallax */
+.bean{position:absolute;width:34px;height:22px;opacity:.85;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.bean svg{width:100%;height:100%}
+
+/* marquee */
+.marquee{padding:5vh 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+.mrow{display:flex;gap:3rem;white-space:nowrap;will-change:transform;
+  font-family:'Fraunces',serif;font-weight:900;font-size:clamp(34px,6vw,76px);line-height:1}
+.mrow span{opacity:.9}.mrow .o{color:transparent;-webkit-text-stroke:1px var(--copper);opacity:.8}
+.mrow+.mrow{margin-top:14px}
+
+/* counters */
+.stats{display:flex;flex-wrap:wrap;gap:6vw;justify-content:center;text-align:center}
+.stat b{display:block;font-family:'Fraunces',serif;font-weight:900;font-size:clamp(46px,7vw,92px);color:var(--copper)}
+.stat i{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.25em;color:rgba(243,231,214,.7)}
+
+/* products */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;margin-top:7vh}
+.card{position:relative;border:1px solid var(--line);padding:34px 28px 30px;background:rgba(243,231,214,.03);
+  transition:transform .15s ease-out,border-color .3s;will-change:transform;transform-style:preserve-3d}
+.card:hover{border-color:var(--copper)}
+.bag{height:210px;margin-bottom:26px;position:relative;transform:translateZ(30px)}
+.bag::before{content:'';position:absolute;inset:8% 22% 0;border-radius:14px 14px 20px 20px;
+  background:linear-gradient(160deg,#3A2313,#22130A 60%,#1A0E07)}
+.bag::after{content:'';position:absolute;left:22%;right:22%;top:8%;height:16%;
+  border-radius:14px 14px 0 0;background:linear-gradient(#4A2E18,#3A2313)}
+.bag b{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+  font-family:'Fraunces',serif;font-weight:900;font-size:15px;letter-spacing:.06em;color:var(--cream);
+  text-align:center;width:52%;line-height:1.3}
+.bag em{position:absolute;left:50%;top:64%;transform:translateX(-50%);font-style:normal;
+  font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.3em;color:var(--copper)}
+.card h3{margin-bottom:6px;transform:translateZ(20px)}
+.notes{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.18em;color:var(--copper);margin-bottom:14px}
+.card p{font-size:14px;line-height:1.65;color:rgba(243,231,214,.75)}
+.pricebar{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
+.price{font-family:'Fraunces',serif;font-weight:900;font-size:26px}
+.buy{border:1px solid var(--copper);background:none;color:var(--cream);padding:11px 20px;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;transition:background .3s}
+.buy:hover{background:rgba(201,123,61,.18)}
+
+/* timeline */
+.tl{position:relative;max-width:680px;margin:8vh auto 0;padding-left:42px}
+.tl::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:2px;background:var(--line)}
+.tl .fill{position:absolute;left:10px;top:0;width:2px;height:0;background:var(--copper)}
+.step{position:relative;padding:0 0 8vh}
+.step::before{content:'';position:absolute;left:-38px;top:6px;width:10px;height:10px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--copper);transition:background .4s}
+.step.in::before{background:var(--copper)}
+.step .eyebrow{margin-bottom:8px}
+.step p{font-size:15px}
+
+/* mega outline text */
+.megaWrap{padding:10vh 0;overflow:hidden}
+.mega{white-space:nowrap;font-family:'Fraunces',serif;font-weight:900;
+  font-size:clamp(90px,16vw,220px);line-height:1;color:transparent;
+  -webkit-text-stroke:1.5px rgba(201,123,61,.75);will-change:transform}
+
+/* quotes */
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:34px;margin-top:6vh}
+blockquote{border-left:2px solid var(--copper);padding-left:22px;font-size:17px;line-height:1.7;
+  font-family:'Fraunces',serif;font-weight:500;color:rgba(243,231,214,.92)}
+blockquote footer{margin-top:14px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  letter-spacing:.25em;color:var(--copper)}
+
+/* final cta */
+.finale{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.bigcta{margin-top:5vh;display:inline-block;padding:22px 52px;border:1px solid var(--copper);
+  color:var(--cream);text-decoration:none;font-family:'IBM Plex Mono',monospace;font-size:13px;
+  letter-spacing:.3em;background:rgba(201,123,61,.1);will-change:transform;transition:background .3s}
+.bigcta:hover{background:rgba(201,123,61,.22)}
+footer.site{padding:6vh 7vw 5vh;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;
+  gap:18px;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  letter-spacing:.16em;color:rgba(243,231,214,.55)}
+footer.site a{color:var(--copper);text-decoration:none}
+
+/* cursor */
+#cur1,#cur2{position:fixed;z-index:60;pointer-events:none;border-radius:50%;top:0;left:0;mix-blend-mode:difference}
+#cur1{width:8px;height:8px;background:#fff;transform:translate(-50%,-50%)}
+#cur2{width:38px;height:38px;border:1px solid rgba(255,255,255,.7);transform:translate(-50%,-50%)}
+@media(pointer:coarse){#cur1,#cur2{display:none}}
+
+@media(max-width:640px){.menu{display:none}.cap{left:7vw;max-width:86vw}p{font-size:14.5px}.cap.right{right:7vw}
+  section{padding:12vh 6vw}}
 </style>
 </head>
 <body>
-<div id="spacer"></div>
+<div id="progress"></div>
+<div id="cur1"></div><div id="cur2"></div>
+
+<div id="filmZone"></div>
 <canvas id="film"></canvas>
 <div id="vignette"></div>
 
@@ -92,101 +207,258 @@ p{font-size:16px;line-height:1.7;color:rgba(243,231,214,.92);max-width:40ch;text
   <h2>Gotowa dla ciebie</h2>
   <p>Łyżeczka po prawej, ziarna wokół, dokładnie tak wyjeżdża zza naszego baru.</p>
 </div>
-<div class="cap center" data-in=".90" data-out="1">
+<div class="cap center" data-in=".90" data-out=".995">
   <div class="eyebrow">PALARNIA·9</div>
-  <h2>Twoja kawa czeka.</h2>
-  <p>250 g · świeżo palona · wysyłka w 24 h</p>
-  <a class="cta" href="#">ZAMÓW ZIARNA →</a>
+  <h2>To dopiero początek.</h2>
+  <p>Scrolluj dalej i zobacz, skąd bierze się ten smak.</p>
 </div>
 
+<main>
+  <!-- INTRO -->
+  <section class="center-s" id="s-intro">
+    <div class="bean" data-speed=".18" style="left:8%;top:12%"></div>
+    <div class="bean" data-speed="-.12" style="right:10%;top:22%"></div>
+    <div class="bean" data-speed=".26" style="left:16%;bottom:14%"></div>
+    <div class="bean" data-speed="-.2" style="right:20%;bottom:8%"></div>
+    <div class="eyebrow rv">PALARNIA·9 · RZEMIOSŁO OD 2019</div>
+    <h2 class="split" data-split>Palimy mało, żeby smakowało mocno.</h2>
+    <p class="rv d1" style="margin:26px auto 0">Jedna maszyna, dziewięć profili wypału i partie po dwadzieścia kilogramów. Każdy worek opuszcza palarnię najpóźniej trzy dni po wypale, dlatego w kubku czuć owoc, a nie magazyn.</p>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee">
+    <div class="mrow" id="m1"></div>
+    <div class="mrow" id="m2"></div>
+  </div>
+
+  <!-- STATS -->
+  <section class="center-s">
+    <div class="stats">
+      <div class="stat rv"><b data-count="9">0</b><i>PROFILI WYPAŁU</i></div>
+      <div class="stat rv d1"><b data-count="72">0</b><i>GODZINY DO WYSYŁKI</i></div>
+      <div class="stat rv d2"><b data-count="1900">0</b><i>M N.P.M. NAJWYŻSZA PLANTACJA</i></div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section id="s-ziarna">
+    <div class="eyebrow rv">NASZE ZIARNA</div>
+    <h2 class="split" data-split>Trzy pochodzenia, zero kompromisów.</h2>
+    <div class="cards">
+      <div class="card rv tilt">
+        <div class="bag"><b>ETIOPIA<br>YIRGACHEFFE</b><em>WASHED · JASNY</em></div>
+        <h3>Etiopia Yirgacheffe</h3>
+        <div class="notes">JAGODA · BERGAMOTKA · MIÓD</div>
+        <p>Klasyk z wioski Idido, zbierany ręcznie na wysokości 1900 metrów. Jasny wypał pod przelew i aeropress.</p>
+        <div class="pricebar"><span class="price">59 zł</span><button class="buy">DO KOSZYKA</button></div>
+      </div>
+      <div class="card rv d1 tilt">
+        <div class="bag"><b>KENIA<br>AA NYERI</b><em>WASHED · ŚREDNI</em></div>
+        <h3>Kenia AA Nyeri</h3>
+        <div class="notes">CZARNA PORZECZKA · GREJPFRUT</div>
+        <p>Soczysta kwasowość i długi finisz. Średni wypał, który świetnie znosi zarówno dripa, jak i espresso.</p>
+        <div class="pricebar"><span class="price">64 zł</span><button class="buy">DO KOSZYKA</button></div>
+      </div>
+      <div class="card rv d2 tilt">
+        <div class="bag"><b>BRAZYLIA<br>CERRADO</b><em>NATURAL · CIEMNIEJSZY</em></div>
+        <h3>Brazylia Cerrado</h3>
+        <div class="notes">ORZECH · KAKAO · KARMEL</div>
+        <p>Baza naszego latte z filmu powyżej. Niska kwasowość, gęste ciało i crema, na której serce trzyma się samo.</p>
+        <div class="pricebar"><span class="price">54 zł</span><button class="buy">DO KOSZYKA</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="s-proces">
+    <div class="eyebrow rv">OD ZIARNA DO KUBKA</div>
+    <h2 class="split" data-split>Cztery kroki, żadnych skrótów.</h2>
+    <div class="tl" id="tl">
+      <div class="fill" id="tlfill"></div>
+      <div class="step"><div class="eyebrow">01 · ZBIÓR</div><h3>Ręcznie, tylko dojrzałe</h3><p>Współpracujemy bezpośrednio z trzema farmami. Płacimy za selekcję, nie za wagę, więc do worka trafiają wyłącznie dojrzałe owoce.</p></div>
+      <div class="step"><div class="eyebrow">02 · WYPAŁ</div><h3>Małe partie, pełna kontrola</h3><p>Dwadzieścia kilogramów na raz. Każdy profil rozpisany co do sekundy, każda partia cuppowana przed pakowaniem.</p></div>
+      <div class="step"><div class="eyebrow">03 · DEGAZACJA</div><h3>Cierpliwość zamiast pośpiechu</h3><p>Świeżo palona kawa potrzebuje odetchnąć. Espresso wysyłamy po pięciu dniach od wypału, przelewy po trzech.</p></div>
+      <div class="step"><div class="eyebrow">04 · KUBEK</div><h3>Serce na powierzchni</h3><p>Resztę widziałeś na górze tej strony. Mleko, ręka baristy i dziewięćdziesiąt dwa stopnie prawdy.</p></div>
+    </div>
+  </section>
+
+  <!-- MEGA -->
+  <div class="megaWrap"><div class="mega" id="mega">LATTE ART · SINGLE ORIGIN · ŚWIEŻY WYPAŁ · LATTE ART · SINGLE ORIGIN · ŚWIEŻY WYPAŁ</div></div>
+
+  <!-- QUOTES -->
+  <section>
+    <div class="eyebrow rv">MÓWIĄ O NAS</div>
+    <div class="quotes">
+      <blockquote class="rv">„Pierwsza kawa, przy której przestałem dosypywać cukier. Yirgacheffe pachnie jak konfitura z jagód.”<footer>MICHAŁ · WARSZAWA</footer></blockquote>
+      <blockquote class="rv d1">„Zamówienie w poniedziałek, kawa w środę, data wypału z tego samego tygodnia. Tak powinno to wyglądać wszędzie.”<footer>AGATA · GDAŃSK</footer></blockquote>
+      <blockquote class="rv d2">„Brazylia Cerrado zrobiła mi w domu kawiarnię. Crema gęsta jak na filmie z ich strony.”<footer>TOMEK · KRAKÓW</footer></blockquote>
+    </div>
+  </section>
+
+  <!-- FINALE -->
+  <section class="finale">
+    <div class="bean" data-speed=".22" style="left:12%;top:18%"></div>
+    <div class="bean" data-speed="-.16" style="right:14%;top:30%"></div>
+    <div class="bean" data-speed=".3" style="left:22%;bottom:20%"></div>
+    <div class="eyebrow rv">PALARNIA·9</div>
+    <h2 class="split" data-split>Twoja kawa czeka.</h2>
+    <p class="rv d1" style="margin-top:18px">250 g · świeżo palona · wysyłka w 72 h · darmowa dostawa od 99 zł</p>
+    <a class="bigcta rv d2" id="magnet" href="#">ZAMÓW ZIARNA →</a>
+  </section>
+
+  <footer class="site">
+    <span>© 2026 PALARNIA·9 · STRONA POKAZOWA</span>
+    <span>MATERIAŁ WIDEO: AI · KOD I ANIMACJE: CLAUDE · <a href="https://ogarniamy.ai">ogarniamy.ai</a></span>
+  </footer>
+</main>
+
 <script>
-const FRAMES=240, PAD=3, DIR='frames/', EXT='.webp';
-const canvas=document.getElementById('film'), ctx=canvas.getContext('2d');
-ctx.imageSmoothingEnabled=true;
-const imgs=new Array(FRAMES); let loaded=0;
+/* ================= FILM SCRUB ================= */
+const FRAMES=240,PAD=3,DIR='frames/',EXT='.webp';
+const canvas=document.getElementById('film'),ctx=canvas.getContext('2d');
+const imgs=new Array(FRAMES);let loaded=0;
 const $=id=>document.getElementById(id);
+const zone=$('filmZone');
 
 function src(i){return DIR+'f_'+String(i+1).padStart(PAD,'0')+EXT;}
 function preload(){loadOne(0,()=>{drawAt(0);batch(1);});}
 function loadOne(i,cb){const im=new Image();
   im.onload=()=>{imgs[i]=im;loaded++;prog();cb&&cb();};
   im.onerror=()=>{loaded++;prog();cb&&cb();};im.src=src(i);}
-function batch(start){
-  let inFlight=0,next=start;
-  function pump(){
-    while(inFlight<16&&next<FRAMES){const i=next++;inFlight++;
-      loadOne(i,()=>{inFlight--;pump();});}
-    if(next>=FRAMES&&inFlight===0)finish();
-  }
-  pump();
-}
+function batch(start){let inFlight=0,next=start;
+  (function pump(){
+    while(inFlight<16&&next<FRAMES){const i=next++;inFlight++;loadOne(i,()=>{inFlight--;pump();});}
+    if(next>=FRAMES&&inFlight===0)$('loader').classList.add('done');
+  })();}
 function prog(){const p=Math.round(loaded/FRAMES*100);
   $('pct').textContent=p;document.querySelector('#bar i').style.width=p+'%';}
-function finish(){$('loader').classList.add('done');}
 
-function resize(){
-  const dpr=Math.min(devicePixelRatio||1,3);
+function resize(){const dpr=Math.min(devicePixelRatio||1,3);
   canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;
   canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';
-  ctx.imageSmoothingEnabled=true;
-  try{ctx.imageSmoothingQuality='high';}catch(e){}
-  drawAt(cur);
-}
+  ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}
+  drawAt(cur);}
 addEventListener('resize',resize);
 
 let target=0,cur=0;
-function frac(){const h=document.documentElement;
-  return Math.min(1,h.scrollTop/(h.scrollHeight-h.clientHeight));}
-addEventListener('scroll',()=>{target=frac();$('hint').style.opacity=target>.012?0:1;},{passive:true});
-
-function nearestLoaded(fi){
-  if(imgs[fi])return imgs[fi];
-  for(let d=1;d<FRAMES;d++){
-    if(fi-d>=0&&imgs[fi-d])return imgs[fi-d];
-    if(fi+d<FRAMES&&imgs[fi+d])return imgs[fi+d];}
-  return null;
-}
-function cover(im,zoom){
-  const cw=canvas.width,ch=canvas.height,iw=im.width,ih=im.height;
-  const s=Math.max(cw/iw,ch/ih)*zoom;
-  return[(cw-iw*s)/2,(ch-ih*s)/2,iw*s,ih*s];
-}
-// interpolacja między sąsiednimi klatkami: crossfade daje płynność lepszą niż 24 fps
-function drawAt(t){
-  const pos=t*(FRAMES-1);
-  const i0=Math.floor(pos), i1=Math.min(FRAMES-1,i0+1), f=pos-i0;
-  const a=imgs[i0]||nearestLoaded(i0);
-  if(!a)return;
+function filmFrac(){const h=zone.offsetHeight-innerHeight;
+  return Math.min(1,Math.max(0,scrollY/h));}
+function nearestLoaded(fi){if(imgs[fi])return imgs[fi];
+  for(let d=1;d<FRAMES;d++){if(fi-d>=0&&imgs[fi-d])return imgs[fi-d];
+    if(fi+d<FRAMES&&imgs[fi+d])return imgs[fi+d];}return null;}
+function cover(im,zoom){const cw=canvas.width,ch=canvas.height,iw=im.width,ih=im.height;
+  const s=Math.max(cw/iw,ch/ih)*zoom;return[(cw-iw*s)/2,(ch-ih*s)/2,iw*s,ih*s];}
+function drawAt(t){const pos=t*(FRAMES-1);
+  const i0=Math.floor(pos),i1=Math.min(FRAMES-1,i0+1),f=pos-i0;
+  const a=imgs[i0]||nearestLoaded(i0);if(!a)return;
   const zoom=1+t*.06;
-  ctx.globalAlpha=1;
-  ctx.drawImage(a,...cover(a,zoom));
+  ctx.globalAlpha=1;ctx.drawImage(a,...cover(a,zoom));
   const b=imgs[i1];
-  if(b&&f>0.001&&b!==a){
-    ctx.globalAlpha=f;
-    ctx.drawImage(b,...cover(b,zoom));
-    ctx.globalAlpha=1;
-  }
-}
+  if(b&&f>0.001&&b!==a){ctx.globalAlpha=f;ctx.drawImage(b,...cover(b,zoom));ctx.globalAlpha=1;}}
 
 const caps=[...document.querySelectorAll('.cap')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out}));
 const ss=t=>t*t*(3-2*t);
 
+/* ================= CONTENT FX ================= */
+// split headlines
+document.querySelectorAll('[data-split]').forEach(h=>{
+  h.innerHTML=h.textContent.trim().split(' ').map((w,i)=>
+    `<span class="w"><i style="transition-delay:${i*70}ms">${w}</i></span>`).join(' ');});
+// reveal observer
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add('in');
+    if(e.target.hasAttribute('data-split'))e.target.classList.add('in');
+    io.unobserve(e.target);}
+}),{threshold:.25});
+document.querySelectorAll('.rv,[data-split],.step').forEach(el=>io.observe(el));
+// counters
+const cio=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;cio.unobserve(e.target);
+  const el=e.target,end=+el.dataset.count,t0=performance.now(),D=1400;
+  (function step(t){const p=Math.min(1,(t-t0)/D),v=Math.round(end*(1-Math.pow(1-p,3)));
+    el.textContent=v.toLocaleString('pl-PL');if(p<1)requestAnimationFrame(step);})(t0);
+}),{threshold:.6});
+document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+// marquee content
+const words='<span>ETIOPIA</span><span class="o">KENIA</span><span>BRAZYLIA</span><span class="o">ŚWIEŻY WYPAŁ</span><span>SINGLE ORIGIN</span><span class="o">LATTE ART</span>';
+$('m1').innerHTML=words+words+words;$('m2').innerHTML=words+words+words;
+// beans svg
+const beanSVG='<svg viewBox="0 0 34 22"><ellipse cx="17" cy="11" rx="16" ry="10" fill="#3A2313"/><path d="M17 2 C13 7 13 15 17 20" stroke="#1C0F07" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+document.querySelectorAll('.bean').forEach(b=>{b.innerHTML=beanSVG;
+  b.style.transform+=` rotate(${Math.random()*360|0}deg) scale(${.7+Math.random()*1.1})`;});
+// tilt cards
+if(matchMedia('(pointer:fine)').matches){
+  document.querySelectorAll('.tilt').forEach(c=>{
+    c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      c.style.transform=`perspective(800px) rotateY(${x*7}deg) rotateX(${-y*7}deg)`;});
+    c.addEventListener('mouseleave',()=>c.style.transform='');});
+  // magnetic cta
+  const m=$('magnet');
+  m.addEventListener('mousemove',e=>{const r=m.getBoundingClientRect();
+    m.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`;});
+  m.addEventListener('mouseleave',()=>m.style.transform='');
+  // cursor
+  let mx=innerWidth/2,my=innerHeight/2,c2x=mx,c2y=my;
+  addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;
+    $('cur1').style.transform=`translate(${mx}px,${my}px) translate(-50%,-50%)`;});
+  (function curLoop(){c2x+=(mx-c2x)*.16;c2y+=(my-c2y)*.16;
+    $('cur2').style.transform=`translate(${c2x}px,${c2y}px) translate(-50%,-50%)`;
+    requestAnimationFrame(curLoop);})();
+}
+
+/* ================= MAIN LOOP ================= */
+const beans=[...document.querySelectorAll('.bean')];
+const mega=$('mega'),tl=$('tl'),tlfill=$('tlfill');
 let t0=0;
-function tick(time){
-  requestAnimationFrame(tick);
+addEventListener('scroll',()=>{target=filmFrac();
+  $('hint').style.opacity=scrollY>40?0:1;},{passive:true});
+
+function tick(time){requestAnimationFrame(tick);
   const dt=Math.min(50,time-t0);t0=time;
-  // wygładzanie niezależne od fps, dość szybkie, żeby scroll czuł się responsywny
   const k=1-Math.pow(1-.14,dt/16.7);
-  cur+=(target-cur)*k;
-  if(Math.abs(target-cur)<.00015)cur=target;
+  cur+=(target-cur)*k;if(Math.abs(target-cur)<.00015)cur=target;
   drawAt(cur);
+
+  const zoneEnd=zone.offsetHeight-innerHeight;
+  document.body.classList.toggle('past',scrollY>zoneEnd-innerHeight*.35);
+
+  // total progress bar
+  const total=document.documentElement.scrollHeight-innerHeight;
+  $('progress').style.width=(scrollY/total*100)+'%';
+
+  // captions (tylko w strefie filmu)
   for(const c of caps){const w=c.b-c.a,e=Math.min((cur-c.a)/(w*.25),(c.b-cur)/(w*.25));
-    const o=ss(Math.max(0,Math.min(1,e)));c.el.style.opacity=o;
+    const o=ss(Math.max(0,Math.min(1,e)))*(scrollY<zoneEnd?1:0);
+    c.el.style.opacity=o;
     const base=c.el.classList.contains('center')?'translate(-50%,':'translate(0,';
-    c.el.style.transform=base+(-42+(1-o)*3)+'%)';
-    if(c.b>=1)c.el.style.pointerEvents=o>.5?'auto':'none';}
+    c.el.style.transform=base+(-42+(1-o)*3)+'%)';}
+
+  // HUD
   $('deg').textContent=Math.round(92-cur*27);
   $('st').textContent=cur<.16?'ŚWIEŻO ZAPARZONA':cur<.62?'WLEWAMY MLEKO':cur<.86?'LATTE ART · SERCE':'GOTOWA DO PODANIA';
+
+  // parallax beans
+  const vc=scrollY+innerHeight/2;
+  for(const b of beans){const r=b.parentElement.getBoundingClientRect();
+    const center=scrollY+r.top+r.height/2;
+    const off=(vc-center)*(+b.dataset.speed);
+    b.style.marginTop=off+'px';}
+
+  // marquee drift + scroll
+  const drift=time*.04;
+  $('m1').style.transform=`translateX(${-((scrollY*.25+drift)%1200)}px)`;
+  $('m2').style.transform=`translateX(${(((scrollY*.2+drift*.8)%1200)-1200)}px)`;
+
+  // mega text scrub
+  if(mega){const r=mega.parentElement.getBoundingClientRect();
+    const p=1-Math.min(1,Math.max(0,(r.top+r.height)/(innerHeight+r.height)));
+    mega.style.transform=`translateX(${-p*40}%)`;}
+
+  // timeline fill
+  if(tl){const r=tl.getBoundingClientRect();
+    const p=Math.min(1,Math.max(0,(innerHeight*.75-r.top)/r.height));
+    tlfill.style.height=(p*100)+'%';}
 }
 resize();preload();requestAnimationFrame(tick);
 </script>
