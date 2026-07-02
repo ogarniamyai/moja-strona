@@ -10,13 +10,10 @@
 :root{--cream:#F3E7D6;--copper:#C97B3D}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#140C06;color:var(--cream);font-family:'Space Grotesk',sans-serif;overflow-x:hidden}
-#spacer{height:1000vh}
+#spacer{height:1200vh}
 #film{position:fixed;inset:0;z-index:0;width:100%;height:100%}
 #vignette{position:fixed;inset:0;z-index:3;pointer-events:none;
-  background:radial-gradient(ellipse at center,transparent 46%,rgba(8,3,0,.7) 100%)}
-#grain{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.05;mix-blend-mode:overlay}
-#grain canvas{width:100%;height:100%}
-/* loader */
+  background:radial-gradient(ellipse at center,transparent 50%,rgba(8,3,0,.62) 100%)}
 #loader{position:fixed;inset:0;z-index:50;background:#140C06;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:22px;transition:opacity .6s}
 #loader.done{opacity:0;pointer-events:none}
@@ -60,7 +57,6 @@ p{font-size:16px;line-height:1.7;color:rgba(243,231,214,.92);max-width:40ch;text
 <div id="spacer"></div>
 <canvas id="film"></canvas>
 <div id="vignette"></div>
-<div id="grain"><canvas id="gc" width="140" height="140"></canvas></div>
 
 <div id="loader">
   <div class="l">PALARNIA<span>·9</span></div>
@@ -84,17 +80,17 @@ p{font-size:16px;line-height:1.7;color:rgba(243,231,214,.92);max-width:40ch;text
 <div class="cap right" data-in=".18" data-out=".34">
   <div class="eyebrow">01 · MLEKO</div>
   <h2>Aksamit wlewa się scrollem</h2>
-  <p>Przewijasz — mleko płynie. Zatrzymasz — strumień zawiśnie. Mikropianka na 65 stopni, ani kropli więcej.</p>
+  <p>Przewijasz, mleko płynie. Zatrzymasz, strumień zawiśnie. Mikropianka na 65 stopni, ani kropli więcej.</p>
 </div>
 <div class="cap" data-in=".42" data-out=".60">
   <div class="eyebrow">02 · RĘKA BARISTY</div>
   <h2>Serce rysuje się samo</h2>
-  <p>Jeden pewny ruch dzbankiem. Rozetę i tulipana też potrafimy — ale serce mówi wszystko.</p>
+  <p>Jeden pewny ruch dzbankiem. Rozetę i tulipana też potrafimy, ale serce mówi wszystko.</p>
 </div>
 <div class="cap right" data-in=".68" data-out=".84">
   <div class="eyebrow">03 · PODANIE</div>
   <h2>Gotowa dla ciebie</h2>
-  <p>Łyżeczka po prawej, ziarna wokół — dokładnie tak wyjeżdża zza naszego baru.</p>
+  <p>Łyżeczka po prawej, ziarna wokół, dokładnie tak wyjeżdża zza naszego baru.</p>
 </div>
 <div class="cap center" data-in=".90" data-out="1">
   <div class="eyebrow">PALARNIA·9</div>
@@ -104,22 +100,21 @@ p{font-size:16px;line-height:1.7;color:rgba(243,231,214,.92);max-width:40ch;text
 </div>
 
 <script>
-const FRAMES=150, PAD=3, DIR='frames/', EXT='.webp';
+const FRAMES=240, PAD=3, DIR='frames/', EXT='.webp';
 const canvas=document.getElementById('film'), ctx=canvas.getContext('2d');
-const imgs=new Array(FRAMES); let loaded=0, ready=false;
+ctx.imageSmoothingEnabled=true;
+const imgs=new Array(FRAMES); let loaded=0;
 const $=id=>document.getElementById(id);
 
 function src(i){return DIR+'f_'+String(i+1).padStart(PAD,'0')+EXT;}
-function preload(){
-  // najpierw pierwsza klatka (natychmiastowy poster), potem reszta
-  loadOne(0,()=>{draw();batch(1);});
-}
-function loadOne(i,cb){const im=new Image();im.onload=()=>{imgs[i]=im;loaded++;prog();cb&&cb();};
+function preload(){loadOne(0,()=>{drawAt(0);batch(1);});}
+function loadOne(i,cb){const im=new Image();
+  im.onload=()=>{imgs[i]=im;loaded++;prog();cb&&cb();};
   im.onerror=()=>{loaded++;prog();cb&&cb();};im.src=src(i);}
 function batch(start){
   let inFlight=0,next=start;
   function pump(){
-    while(inFlight<8&&next<FRAMES){const i=next++;inFlight++;
+    while(inFlight<16&&next<FRAMES){const i=next++;inFlight++;
       loadOne(i,()=>{inFlight--;pump();});}
     if(next>=FRAMES&&inFlight===0)finish();
   }
@@ -127,46 +122,64 @@ function batch(start){
 }
 function prog(){const p=Math.round(loaded/FRAMES*100);
   $('pct').textContent=p;document.querySelector('#bar i').style.width=p+'%';}
-function finish(){ready=true;$('loader').classList.add('done');}
+function finish(){$('loader').classList.add('done');}
 
-function resize(){canvas.width=innerWidth*Math.min(devicePixelRatio,2);
-  canvas.height=innerHeight*Math.min(devicePixelRatio,2);
-  canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';draw();}
+function resize(){
+  const dpr=Math.min(devicePixelRatio||1,3);
+  canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;
+  canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';
+  ctx.imageSmoothingEnabled=true;
+  try{ctx.imageSmoothingQuality='high';}catch(e){}
+  drawAt(cur);
+}
 addEventListener('resize',resize);
 
-let target=0,cur=0,shownFrame=-1;
+let target=0,cur=0;
 function frac(){const h=document.documentElement;
   return Math.min(1,h.scrollTop/(h.scrollHeight-h.clientHeight));}
 addEventListener('scroll',()=>{target=frac();$('hint').style.opacity=target>.012?0:1;},{passive:true});
 
-// rysowanie klatki: cover-fit + delikatny cinematic push-in ze scrolla
-function draw(){
-  const fi=Math.min(FRAMES-1,Math.floor(cur*(FRAMES-1)));
-  let im=imgs[fi];
-  if(!im){for(let k=fi;k>=0;k--)if(imgs[k]){im=imgs[k];break;}}
-  if(!im)return;
-  const zoom=1+cur*.10; // push-in 10%
+function nearestLoaded(fi){
+  if(imgs[fi])return imgs[fi];
+  for(let d=1;d<FRAMES;d++){
+    if(fi-d>=0&&imgs[fi-d])return imgs[fi-d];
+    if(fi+d<FRAMES&&imgs[fi+d])return imgs[fi+d];}
+  return null;
+}
+function cover(im,zoom){
   const cw=canvas.width,ch=canvas.height,iw=im.width,ih=im.height;
   const s=Math.max(cw/iw,ch/ih)*zoom;
-  const w=iw*s,h=ih*s;
-  ctx.drawImage(im,(cw-w)/2,(ch-h)/2,w,h);
-  shownFrame=fi;
+  return[(cw-iw*s)/2,(ch-ih*s)/2,iw*s,ih*s];
+}
+// interpolacja między sąsiednimi klatkami: crossfade daje płynność lepszą niż 24 fps
+function drawAt(t){
+  const pos=t*(FRAMES-1);
+  const i0=Math.floor(pos), i1=Math.min(FRAMES-1,i0+1), f=pos-i0;
+  const a=imgs[i0]||nearestLoaded(i0);
+  if(!a)return;
+  const zoom=1+t*.06;
+  ctx.globalAlpha=1;
+  ctx.drawImage(a,...cover(a,zoom));
+  const b=imgs[i1];
+  if(b&&f>0.001&&b!==a){
+    ctx.globalAlpha=f;
+    ctx.drawImage(b,...cover(b,zoom));
+    ctx.globalAlpha=1;
+  }
 }
 
 const caps=[...document.querySelectorAll('.cap')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out}));
 const ss=t=>t*t*(3-2*t);
-const gcx=$('gc').getContext('2d');let gf=0;
-function grain(){if(++gf%3)return;
-  const d=gcx.createImageData(140,140);
-  for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;
-    d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}
-  gcx.putImageData(d,0,0);}
 
-function tick(){
+let t0=0;
+function tick(time){
   requestAnimationFrame(tick);
-  cur+=(target-cur)*.09;
-  if(Math.abs(target-cur)<.0004)cur=target;
-  draw();
+  const dt=Math.min(50,time-t0);t0=time;
+  // wygładzanie niezależne od fps, dość szybkie, żeby scroll czuł się responsywny
+  const k=1-Math.pow(1-.14,dt/16.7);
+  cur+=(target-cur)*k;
+  if(Math.abs(target-cur)<.00015)cur=target;
+  drawAt(cur);
   for(const c of caps){const w=c.b-c.a,e=Math.min((cur-c.a)/(w*.25),(c.b-cur)/(w*.25));
     const o=ss(Math.max(0,Math.min(1,e)));c.el.style.opacity=o;
     const base=c.el.classList.contains('center')?'translate(-50%,':'translate(0,';
@@ -174,9 +187,8 @@ function tick(){
     if(c.b>=1)c.el.style.pointerEvents=o>.5?'auto':'none';}
   $('deg').textContent=Math.round(92-cur*27);
   $('st').textContent=cur<.16?'ŚWIEŻO ZAPARZONA':cur<.62?'WLEWAMY MLEKO':cur<.86?'LATTE ART · SERCE':'GOTOWA DO PODANIA';
-  grain();
 }
-resize();preload();tick();
+resize();preload();requestAnimationFrame(tick);
 </script>
 </body>
 </html>
