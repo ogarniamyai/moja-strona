@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PALARNIA·9 — kawa, która wygląda jak ze zdjęcia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Space+Grotesk:wght@400;500&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F3E7D6;--copper:#C97B3D}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#140C06;color:var(--cream);font-family:'Space Grotesk',sans-serif;overflow-x:hidden}
+#spacer{height:1000vh}
+#film{position:fixed;inset:0;z-index:0;width:100%;height:100%}
+#vignette{position:fixed;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 46%,rgba(8,3,0,.7) 100%)}
+#grain{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.05;mix-blend-mode:overlay}
+#grain canvas{width:100%;height:100%}
+/* loader */
+#loader{position:fixed;inset:0;z-index:50;background:#140C06;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:22px;transition:opacity .6s}
+#loader.done{opacity:0;pointer-events:none}
+#loader .l{font-family:'Fraunces',serif;font-weight:900;font-size:30px}
+#loader .l span{color:var(--copper)}
+#bar{width:min(320px,70vw);height:2px;background:rgba(243,231,214,.15)}
+#bar i{display:block;height:100%;width:0;background:var(--copper);transition:width .2s}
+#loader .p{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.3em;color:rgba(243,231,214,.6)}
+nav{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;
+  justify-content:space-between;padding:20px 5vw}
+.logo{font-family:'Fraunces',serif;font-weight:900;font-size:20px;letter-spacing:.04em;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+.logo span{color:var(--copper)}
+.menu{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;opacity:.85;text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.menu b{margin-left:22px;font-weight:400;cursor:pointer}
+.hud{position:fixed;bottom:24px;right:24px;z-index:10;font-family:'IBM Plex Mono',monospace;
+  text-align:right;font-size:11px;line-height:1.8;color:var(--copper);text-shadow:0 1px 10px rgba(0,0,0,.8)}
+.hud .big{font-size:24px;font-weight:600;color:var(--cream)}
+.cap{position:fixed;z-index:8;left:7vw;top:50%;transform:translateY(-42%);
+  max-width:520px;opacity:0;pointer-events:none;will-change:opacity,transform}
+.cap.right{left:auto;right:7vw;text-align:right}
+.cap.center{left:50%;text-align:center;transform:translate(-50%,-42%)}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.28em;color:var(--copper);margin-bottom:14px;text-shadow:0 1px 10px rgba(0,0,0,.9)}
+h1,h2{font-family:'Fraunces',serif;font-weight:900;line-height:1.02;text-shadow:0 3px 30px rgba(0,0,0,.75)}
+h1{font-size:clamp(50px,9vw,116px);letter-spacing:-.01em}
+h2{font-size:clamp(30px,5.2vw,58px);margin-bottom:14px}
+p{font-size:16px;line-height:1.7;color:rgba(243,231,214,.92);max-width:40ch;text-shadow:0 2px 16px rgba(0,0,0,.85)}
+.cap.right p{margin-left:auto}.cap.center p{margin:0 auto}
+.cta{display:inline-block;margin-top:22px;padding:14px 34px;border:1px solid var(--copper);
+  color:var(--cream);font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.25em;
+  text-decoration:none;background:rgba(20,12,6,.45);backdrop-filter:blur(3px)}
+.scrollhint{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:10;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.3em;color:rgba(243,231,214,.7);
+  transition:opacity .4s;text-shadow:0 1px 10px rgba(0,0,0,.8)}
+.credit{position:fixed;bottom:24px;left:24px;z-index:10;font-family:'IBM Plex Mono',monospace;
+  font-size:10px;letter-spacing:.14em;color:rgba(243,231,214,.5);text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.credit a{color:var(--copper);text-decoration:none}
+@media(max-width:640px){.menu{display:none}.cap{left:7vw;max-width:86vw}p{font-size:14.5px}.cap.right{right:7vw}}
+</style>
+</head>
+<body>
+<div id="spacer"></div>
+<canvas id="film"></canvas>
+<div id="vignette"></div>
+<div id="grain"><canvas id="gc" width="140" height="140"></canvas></div>
+
+<div id="loader">
+  <div class="l">PALARNIA<span>·9</span></div>
+  <div id="bar"><i></i></div>
+  <div class="p">PARZYMY… <span id="pct">0</span>%</div>
+</div>
+
+<nav><div class="logo">PALARNIA<span>·9</span></div>
+<div class="menu"><b>ZIARNA</b><b>PALENIE</b><b>SUBSKRYPCJA</b><b>KONTAKT</b></div></nav>
+
+<div class="hud"><div class="big"><span id="deg">92</span>°C</div>
+<div><span id="st">ŚWIEŻO ZAPARZONA</span></div></div>
+<div class="scrollhint" id="hint">SCROLL = PARZENIE ▼</div>
+<div class="credit">MATERIAŁ: AI VIDEO · SILNIK: CLAUDE · <a href="https://ogarniamy.ai">ogarniamy.ai</a></div>
+
+<div class="cap" data-in="0" data-out=".13">
+  <div class="eyebrow">ŚWIEŻO PALONA · MAŁE PARTIE</div>
+  <h1>Poczuj,<br>zanim klikniesz.</h1>
+  <p>Dopiero zaparzona. Para jeszcze unosi aromat znad cremy.</p>
+</div>
+<div class="cap right" data-in=".18" data-out=".34">
+  <div class="eyebrow">01 · MLEKO</div>
+  <h2>Aksamit wlewa się scrollem</h2>
+  <p>Przewijasz — mleko płynie. Zatrzymasz — strumień zawiśnie. Mikropianka na 65 stopni, ani kropli więcej.</p>
+</div>
+<div class="cap" data-in=".42" data-out=".60">
+  <div class="eyebrow">02 · RĘKA BARISTY</div>
+  <h2>Serce rysuje się samo</h2>
+  <p>Jeden pewny ruch dzbankiem. Rozetę i tulipana też potrafimy — ale serce mówi wszystko.</p>
+</div>
+<div class="cap right" data-in=".68" data-out=".84">
+  <div class="eyebrow">03 · PODANIE</div>
+  <h2>Gotowa dla ciebie</h2>
+  <p>Łyżeczka po prawej, ziarna wokół — dokładnie tak wyjeżdża zza naszego baru.</p>
+</div>
+<div class="cap center" data-in=".90" data-out="1">
+  <div class="eyebrow">PALARNIA·9</div>
+  <h2>Twoja kawa czeka.</h2>
+  <p>250 g · świeżo palona · wysyłka w 24 h</p>
+  <a class="cta" href="#">ZAMÓW ZIARNA →</a>
+</div>
+
+<script>
+const FRAMES=150, PAD=3, DIR='frames/', EXT='.webp';
+const canvas=document.getElementById('film'), ctx=canvas.getContext('2d');
+const imgs=new Array(FRAMES); let loaded=0, ready=false;
+const $=id=>document.getElementById(id);
+
+function src(i){return DIR+'f_'+String(i+1).padStart(PAD,'0')+EXT;}
+function preload(){
+  // najpierw pierwsza klatka (natychmiastowy poster), potem reszta
+  loadOne(0,()=>{draw();batch(1);});
+}
+function loadOne(i,cb){const im=new Image();im.onload=()=>{imgs[i]=im;loaded++;prog();cb&&cb();};
+  im.onerror=()=>{loaded++;prog();cb&&cb();};im.src=src(i);}
+function batch(start){
+  let inFlight=0,next=start;
+  function pump(){
+    while(inFlight<8&&next<FRAMES){const i=next++;inFlight++;
+      loadOne(i,()=>{inFlight--;pump();});}
+    if(next>=FRAMES&&inFlight===0)finish();
+  }
+  pump();
+}
+function prog(){const p=Math.round(loaded/FRAMES*100);
+  $('pct').textContent=p;document.querySelector('#bar i').style.width=p+'%';}
+function finish(){ready=true;$('loader').classList.add('done');}
+
+function resize(){canvas.width=innerWidth*Math.min(devicePixelRatio,2);
+  canvas.height=innerHeight*Math.min(devicePixelRatio,2);
+  canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';draw();}
+addEventListener('resize',resize);
+
+let target=0,cur=0,shownFrame=-1;
+function frac(){const h=document.documentElement;
+  return Math.min(1,h.scrollTop/(h.scrollHeight-h.clientHeight));}
+addEventListener('scroll',()=>{target=frac();$('hint').style.opacity=target>.012?0:1;},{passive:true});
+
+// rysowanie klatki: cover-fit + delikatny cinematic push-in ze scrolla
+function draw(){
+  const fi=Math.min(FRAMES-1,Math.floor(cur*(FRAMES-1)));
+  let im=imgs[fi];
+  if(!im){for(let k=fi;k>=0;k--)if(imgs[k]){im=imgs[k];break;}}
+  if(!im)return;
+  const zoom=1+cur*.10; // push-in 10%
+  const cw=canvas.width,ch=canvas.height,iw=im.width,ih=im.height;
+  const s=Math.max(cw/iw,ch/ih)*zoom;
+  const w=iw*s,h=ih*s;
+  ctx.drawImage(im,(cw-w)/2,(ch-h)/2,w,h);
+  shownFrame=fi;
+}
+
+const caps=[...document.querySelectorAll('.cap')].map(el=>({el,a:+el.dataset.in,b:+el.dataset.out}));
+const ss=t=>t*t*(3-2*t);
+const gcx=$('gc').getContext('2d');let gf=0;
+function grain(){if(++gf%3)return;
+  const d=gcx.createImageData(140,140);
+  for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;
+    d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}
+  gcx.putImageData(d,0,0);}
+
+function tick(){
+  requestAnimationFrame(tick);
+  cur+=(target-cur)*.09;
+  if(Math.abs(target-cur)<.0004)cur=target;
+  draw();
+  for(const c of caps){const w=c.b-c.a,e=Math.min((cur-c.a)/(w*.25),(c.b-cur)/(w*.25));
+    const o=ss(Math.max(0,Math.min(1,e)));c.el.style.opacity=o;
+    const base=c.el.classList.contains('center')?'translate(-50%,':'translate(0,';
+    c.el.style.transform=base+(-42+(1-o)*3)+'%)';
+    if(c.b>=1)c.el.style.pointerEvents=o>.5?'auto':'none';}
+  $('deg').textContent=Math.round(92-cur*27);
+  $('st').textContent=cur<.16?'ŚWIEŻO ZAPARZONA':cur<.62?'WLEWAMY MLEKO':cur<.86?'LATTE ART · SERCE':'GOTOWA DO PODANIA';
+  grain();
+}
+resize();preload();tick();
+</script>
+</body>
+</html>
