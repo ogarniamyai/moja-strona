@@ -416,7 +416,8 @@ body.hoveract #cur2{width:58px;height:58px}
 
 <script>
 /* ================= FILM SCRUB ================= */
-const FRAMES=240,PAD=3,DIR='frames/',EXT='.webp';
+/* ostatnie 5 klatek wyłączone z odtwarzania: film kończy się na f_235 */
+const FRAMES=235,PAD=3,DIR='frames/',EXT='.webp';
 const SEAM=118,EXTRA=16,VLEN=FRAMES-1+EXTRA;
 const canvas=document.getElementById('film'),ctx=canvas.getContext('2d');
 const hasFilter=typeof ctx.filter==='string';
